@@ -13,6 +13,7 @@ public class Customer extends User {
         return address;
     }
 
+
     public void setAddress(String address) {
         if (address == null || address.isEmpty()) {
             System.out.println("Invalid address");

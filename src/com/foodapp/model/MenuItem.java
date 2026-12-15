@@ -51,5 +51,7 @@ public class MenuItem {
 
     public void showDetails() {
         System.out.println(id + " | " + name + " | Rs." + price + " | Available: " + available);
+
     }
 }
+

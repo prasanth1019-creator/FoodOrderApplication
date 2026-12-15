@@ -49,6 +49,7 @@ public class Order {
     }
 
     public void setDeliveryPartner(DeliveryPartner deliveryPartner) {
+
         this.deliveryPartner = deliveryPartner;
     }
 
