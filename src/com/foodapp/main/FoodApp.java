@@ -195,8 +195,8 @@ public class FoodApp {
     }
 
     private void loadData() {
-        customer = new Customer(1, "Prasanth", "9789185848", "Tirunelveli");// // change to dynamiccart = new Cart(customer);
-
+        customer = new Customer(1, "Prasanth", "9876543210", "Tirunelveli");
+        cart = new Cart(customer);
         Restaurant restaurant1 = new Restaurant(1, "Hotel Saravana", "Tirunelveli");
 
         restaurant1.addMenuItem(new MenuItem(1, "Chicken Biryani", 180));

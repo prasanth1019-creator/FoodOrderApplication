@@ -16,8 +16,8 @@ public class OrderService {
     public void addDeliveryPartner(DeliveryPartner partner) {
 
         partners.add(partner);
-    }
 
+    }
     public Order placeOrder(Cart cart, Payment payment) {
         payment.pay(cart.getTotal());
         Order order = new Order(nextOrderId, cart);
