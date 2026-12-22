@@ -7,50 +7,49 @@ public class Order {
     private Customer customer;
     private ArrayList<OrderItem> items;
     private int totalAmount;
-    private String status;
-    private DeliveryPartner deliveryPartner;
+    private Address deliveryAddress;
+    private OrderStatus status;
+    private DeliveryHero deliveryHero;
 
     public Order(int id, Cart cart) {
         this.id = id;
         this.customer = cart.getCustomer();
         this.items = new ArrayList<>(cart.getItems());
         this.totalAmount = cart.getTotal();
-        this.status = "PLACED";
+        this.deliveryAddress = cart.getDeliveryAddress();
+        this.status = OrderStatus.PLACED;
     }
 
     public int getId() {
-
         return id;
     }
 
     public Customer getCustomer() {
-
         return customer;
     }
 
     public int getTotalAmount() {
-
         return totalAmount;
     }
 
-    public String getStatus() {
+    public Address getDeliveryAddress() {
+        return deliveryAddress;
+    }
 
+    public OrderStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
-
+    public void setStatus(OrderStatus status) {
         this.status = status;
     }
 
-    public DeliveryPartner getDeliveryPartner() {
-
-        return deliveryPartner;
+    public DeliveryHero getDeliveryHero() {
+        return deliveryHero;
     }
 
-    public void setDeliveryPartner(DeliveryPartner deliveryPartner) {
-
-        this.deliveryPartner = deliveryPartner;
+    public void setDeliveryHero(DeliveryHero deliveryHero) {
+        this.deliveryHero = deliveryHero;
     }
 
     public void showDetails() {
@@ -61,8 +60,10 @@ public class Order {
         }
         System.out.println("Total    : Rs." + totalAmount);
         System.out.println("Status   : " + status);
-        if (deliveryPartner != null) {
-            System.out.println("Partner  : " + deliveryPartner.getName());
+        if (deliveryHero != null) {
+            System.out.println("Delivery : " + deliveryHero.getName());
         }
+        System.out.println("Address  :");
+        System.out.println(deliveryAddress.getText());
     }
 }

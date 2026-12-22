@@ -1,30 +1,22 @@
 package com.foodapp.model;
 
 public class Customer extends User {
-    private String address;
+    private Address address;
 
-    public Customer(int id, String name, String phone, String address) {
-        super(id, name, phone);
+    public Customer(int id, String name, String phone, String email,
+                    String password, Address address) {
+        super(id, name, phone, email, password);
         this.address = address;
     }
 
-    public String getAddress() {
-
+    public Address getAddress() {
         return address;
-    }
-
-
-    public void setAddress(String address) {
-        if (address == null || address.isEmpty()) {
-            System.out.println("Invalid address");
-        } else {
-            this.address = address;
-        }
     }
 
     @Override
     public void showDetails() {
         super.showDetails();
-        System.out.println("Address : " + address);
+        System.out.println("Address :");
+        System.out.println(address.getText());
     }
 }

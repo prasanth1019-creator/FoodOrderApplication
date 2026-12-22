@@ -9,23 +9,11 @@ public class OrderItem {
         this.quantity = quantity;
     }
 
-    public MenuItem getMenuItem() {
-
-        return menuItem;
-    }
-
-    public int getQuantity() {
-
-        return quantity;
-    }
-
     public int getTotal() {
-
         return menuItem.getPrice() * quantity;
     }
 
     public void showDetails() {
-
         System.out.println(menuItem.getName() + " x " + quantity + " = Rs." + getTotal());
     }
 }

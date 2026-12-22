@@ -15,27 +15,31 @@ public class Restaurant {
     }
 
     public int getId() {
-
         return id;
     }
 
     public String getName() {
-
         return name;
     }
 
     public String getCity() {
-
         return city;
     }
 
-    public ArrayList<MenuItem> getMenu() {
-
-        return menu;
+    public void addMenuItem(MenuItem item) {
+        if (findMenuItem(item.getId()) != null) {
+            throw new IllegalArgumentException("Item id already exists");
+        }
+        menu.add(item);
     }
 
-    public void addMenuItem(MenuItem item) {
-        menu.add(item);
+    public MenuItem findMenuItem(int itemId) {
+        for (MenuItem item : menu) {
+            if (item.getId() == itemId) {
+                return item;
+            }
+        }
+        return null;
     }
 
     public void showMenu() {

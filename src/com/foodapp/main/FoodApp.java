@@ -1,93 +1,198 @@
 package com.foodapp.main;
 
-import java.util.Scanner;
-
-import com.foodapp.model.Cart;
-import com.foodapp.model.Customer;
-import com.foodapp.model.DeliveryPartner;
-import com.foodapp.model.MenuItem;
-import com.foodapp.model.Restaurant;
+import com.foodapp.model.*;
 import com.foodapp.payment.CashPayment;
 import com.foodapp.payment.Payment;
 import com.foodapp.payment.UpiPayment;
-import com.foodapp.service.OrderService;
-import com.foodapp.service.RestaurantService;
+import com.foodapp.service.*;
+
+import java.util.HashMap;
+import java.util.Scanner;
 
 public class FoodApp {
-
     private Scanner sc = new Scanner(System.in);
-    private RestaurantService restaurantService = new RestaurantService();
-    private OrderService orderService = new OrderService();
+    private UserService userService = new UserServiceImpl();
+    private RestaurantService restaurantService = new RestaurantServiceImpl();
+    private OrderService orderService = new OrderServiceImpl();
+    private HashMap<String, Discount> discounts = new HashMap<>();
 
-    private Customer customer;
+    private Customer customer;              // login panna customer
     private Cart cart;
     private Restaurant selectedRestaurant;
 
-    public void StartProgram() {
+    public void startProgram() {
         loadData();
-
-        System.out.println("Welcome to FoodApp, " + customer.getName() + "!");
-
         boolean running = true;
-
         while (running) {
-            showMenu();
+            System.out.println("\n===== FoodApp =====");
+            System.out.println("1. Register");
+            System.out.println("2. Login");
+            System.out.println("0. Exit");
             System.out.print("Enter choice: ");
-            int choice = sc.nextInt();
-
-            if (choice == 1) {
-                restaurantService.showAllRestaurants();
-            } else if (choice == 2) {
-                selectRestaurant();
-            } else if (choice == 3) {
-                addToCart();
-            } else if (choice == 4) {
-                cart.showCart();
-            } else if (choice == 5) {
-                placeOrder();
-            } else if (choice == 6) {
-                orderService.showAllOrders();
-            } else if (choice == 7) {
-                cancelOrder();
-            } else if (choice == 8) {
-                adminPanel();
-            } else if (choice == 0) {
-                running = false;
-                System.out.println("Thank you for using FoodApp!");
-            } else {
-                System.out.println("Invalid choice");
+            try {
+                switch (readNumber()) {
+                    case 1:
+                        register();
+                        break;
+                    case 2:
+                        login();
+                        break;
+                    case 0:
+                        running = false;
+                        System.out.println("Thank you for using FoodApp!");
+                        break;
+                    default:
+                        System.out.println("Invalid choice");
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
     }
 
-    private void showMenu() {
-        System.out.println();
-        System.out.println("===== FoodApp =====");
-        System.out.println("1. View restaurants");
-        System.out.println("2. Select restaurant");
-        System.out.println("3. Add item to cart");
-        System.out.println("4. View cart");
-        System.out.println("5. Place order");
-        System.out.println("6. My orders");
-        System.out.println("7. Cancel order");
-        System.out.println("8. Admin panel");
-        System.out.println("0. Exit");
+    private void register() {
+        String name = readText("Name: ");
+        String phone = readText("Phone: ");
+        String email = readText("Email: ");
+        String password = readText("Password: ");
+        Address address = readAddress();
+        userService.register(name, phone, email, password, address);
+        System.out.println("Registered. Please login.");
+    }
+
+    private void login() {
+        String email = readText("Email: ");
+        String password = readText("Password: ");
+        User user = userService.login(email, password);
+        System.out.println("Welcome, " + user.getName() + "!");
+
+        if (user instanceof Admin) {
+            adminMenu();
+        } else if (user instanceof Customer) {
+            customer = (Customer) user;
+            cart = new Cart(customer);
+            selectedRestaurant = null;
+            customerMenu();
+        }
+    }
+
+    private void customerMenu() {
+        boolean loggedIn = true;
+        while (loggedIn) {
+            System.out.println("\n--- Customer Menu ---");
+            System.out.println("1. View restaurants");
+            System.out.println("2. Select restaurant");
+            System.out.println("3. Add item to cart");
+            System.out.println("4. View cart");
+            System.out.println("5. Apply discount");
+            System.out.println("6. Change delivery address");
+            System.out.println("7. Place order");
+            System.out.println("8. My orders");
+            System.out.println("9. Cancel order");
+            System.out.println("0. Logout");
+            System.out.print("Enter choice: ");
+            try {
+                switch (readNumber()) {
+                    case 1:
+                        restaurantService.showAllRestaurants();
+                        break;
+                    case 2:
+                        selectRestaurant();
+                        break;
+                    case 3:
+                        addToCart();
+                        break;
+                    case 4:
+                        cart.showCart();
+                        break;
+                    case 5:
+                        applyDiscount();
+                        break;
+                    case 6:
+                        cart.setDeliveryAddress(readAddress());
+                        break;
+                    case 7:
+                        placeOrder();
+                        break;
+                    case 8:
+                        orderService.showOrdersOf(customer);
+                        break;
+                    case 9:
+                        System.out.print("Order id: ");
+                        orderService.cancelOrder(readNumber(), customer);
+                        break;
+                    case 0:
+                        loggedIn = false;
+                        break;
+                    default:
+                        System.out.println("Invalid choice");
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private void adminMenu() {
+        boolean loggedIn = true;
+        while (loggedIn) {
+            System.out.println("\n--- Admin Menu ---");
+            System.out.println("1. View all orders");
+            System.out.println("2. Start preparing");
+            System.out.println("3. Send for delivery");
+            System.out.println("4. Complete delivery");
+            System.out.println("5. Search orders by address");
+            System.out.println("6. Add restaurant");
+            System.out.println("7. Add menu item");
+            System.out.println("8. Change item availability");
+            System.out.println("0. Logout");
+            System.out.print("Enter choice: ");
+            try {
+                switch (readNumber()) {
+                    case 1:
+                        orderService.showAllOrders();
+                        break;
+                    case 2:
+                        System.out.print("Order id: ");
+                        orderService.startPreparing(readNumber());
+                        break;
+                    case 3:
+                        System.out.print("Order id: ");
+                        orderService.sendForDelivery(readNumber());
+                        break;
+                    case 4:
+                        System.out.print("Order id: ");
+                        orderService.completeDelivery(readNumber());
+                        break;
+                    case 5:
+                        orderService.searchByAddress(readText("Search word: "));
+                        break;
+                    case 6:
+                        addRestaurant();
+                        break;
+                    case 7:
+                        addMenuItem();
+                        break;
+                    case 8:
+                        changeAvailability();
+                        break;
+                    case 0:
+                        loggedIn = false;
+                        break;
+                    default:
+                        System.out.println("Invalid choice");
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
 
     private void selectRestaurant() {
         restaurantService.showAllRestaurants();
-
-        System.out.print("Enter restaurant id: ");
-        int id = sc.nextInt(); // 1
-
-        Restaurant restaurant = restaurantService.getRestaurant(id);
-
-        if (restaurant == null) {
-            System.out.println("Restaurant not found");
-        } else {
-            selectedRestaurant = restaurant;
-            selectedRestaurant.showMenu();
-        }
+        System.out.print("Restaurant id: ");
+        selectedRestaurant = restaurantService.getRestaurant(readNumber());
+        selectedRestaurant.showMenu();
     }
 
     private void addToCart() {
@@ -95,123 +200,144 @@ public class FoodApp {
             System.out.println("Select a restaurant first (option 2)");
             return;
         }
-
         selectedRestaurant.showMenu();
-
-        System.out.print("Enter item id: ");
-        int itemId = sc.nextInt();
-
-        System.out.print("Enter quantity: ");
-        int quantity = sc.nextInt();
-
-        if (quantity <= 0) {
-            System.out.println("Quantity must be greater than zero");
+        System.out.print("Item id: ");
+        MenuItem item = selectedRestaurant.findMenuItem(readNumber());
+        if (item == null) {
+            System.out.println("Item not found");
             return;
         }
+        System.out.print("Quantity: ");
+        cart.addItem(item, readNumber());
+        cart.showCart();
+    }
 
-        MenuItem selectedItem = null;
-
-        for (MenuItem item : selectedRestaurant.getMenu()) {
-            if (item.getId() == itemId) {
-                selectedItem = item;
-                break;
-            }
+    private void applyDiscount() {
+        for (Discount d : discounts.values()) {
+            System.out.println(d.getDescription());
         }
-
-        if (selectedItem == null) {
-            System.out.println("Item not found");
-        } else if (!selectedItem.isAvailable()) {
-            System.out.println("Item is currently unavailable");
-        } else {
-            cart.addItem(selectedItem, quantity);
-            cart.showCart();
+        Discount discount = discounts.get(readText("Code: ").toUpperCase());
+        if (discount == null) {
+            System.out.println("Invalid code");
+            return;
         }
+        cart.applyDiscount(discount);
+        cart.showCart();
     }
 
     private void placeOrder() {
-        if (cart.getItems().size() == 0) {
+        if (cart.isEmpty()) {
             System.out.println("Cart is empty");
             return;
         }
-
         cart.showCart();
-
         System.out.println("1. UPI");
         System.out.println("2. Cash");
-        System.out.print("Choose payment method: ");
-        int method = sc.nextInt();
+        System.out.print("Payment method: ");
 
         Payment payment;
-
-        if (method == 1) {
-            System.out.print("Enter UPI id: ");
-            String upiId = sc.next();
-            payment = new UpiPayment(upiId);
-        } else if (method == 2) {
-            payment = new CashPayment();
-        } else {
-            System.out.println("Invalid payment method");
-            return;
+        switch (readNumber()) {
+            case 1:
+                payment = new UpiPayment(readText("UPI id: "));
+                break;
+            case 2:
+                payment = new CashPayment();
+                break;
+            default:
+                System.out.println("Invalid payment method");
+                return;
         }
-
         orderService.placeOrder(cart, payment);
         cart = new Cart(customer);
     }
 
-    private void cancelOrder() {
-        System.out.print("Enter order id to cancel: ");
-        int orderId = sc.nextInt();
+    private void addRestaurant() {
+        System.out.print("Restaurant id: ");
+        int id = readNumber();
+        String name = readText("Name: ");
+        String city = readText("City: ");
+        restaurantService.addRestaurant(new Restaurant(id, name, city));
+        System.out.println("Restaurant added");
+    }
 
-        if (orderService.getOrder(orderId) == null) {
-            System.out.println("Order not found");
-        } else {
-            orderService.cancelOrder(orderId);
+    private void addMenuItem() {
+        System.out.print("Restaurant id: ");
+        Restaurant r = restaurantService.getRestaurant(readNumber());
+        System.out.print("Item id: ");
+        int id = readNumber();
+        String name = readText("Item name: ");
+        System.out.print("Price: ");
+        r.addMenuItem(new MenuItem(id, name, readNumber()));
+        System.out.println("Item added");
+    }
+
+    private void changeAvailability() {
+        System.out.print("Restaurant id: ");
+        Restaurant r = restaurantService.getRestaurant(readNumber());
+        r.showMenu();
+        System.out.print("Item id: ");
+        MenuItem item = r.findMenuItem(readNumber());
+        if (item == null) {
+            System.out.println("Item not found");
+            return;
+        }
+        item.setAvailable(!item.isAvailable());
+        item.showDetails();
+    }
+
+    private String readText(String message) {
+        System.out.print(message);
+        return sc.nextLine().trim();
+    }
+
+    private int readNumber() {
+        while (true) {
+            try {
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.print("Please enter a number: ");
+            }
         }
     }
 
-    private void adminPanel() {
-        orderService.showAllOrders();
-
-        System.out.println("1. Start preparing");
-        System.out.println("2. Send for delivery");
-        System.out.println("3. Complete delivery");
-        System.out.print("Choose action: ");
-        int action = sc.nextInt();
-
-        System.out.print("Enter order id: ");
-        int orderId = sc.nextInt();
-
-        if (orderService.getOrder(orderId) == null) {
-            System.out.println("Order not found");
-        } else if (action == 1) {
-            orderService.startPreparing(orderId);
-        } else if (action == 2) {
-            orderService.sendForDelivery(orderId);
-        } else if (action == 3) {
-            orderService.completeDelivery(orderId);
-        } else {
-            System.out.println("Invalid action");
+    private Address readAddress() {
+        System.out.println("Address (type lines, empty line to finish):");
+        String text = "";
+        String line = sc.nextLine();
+        while (!line.isBlank()) {
+            text = text + line + "\n";
+            line = sc.nextLine();
         }
+        if (text.isEmpty()) {
+            throw new IllegalArgumentException("Address is required");
+        }
+        return new Address(text.trim());
     }
 
     private void loadData() {
-        customer = new Customer(1, "Prasanth", "9876543210", "Tirunelveli");
-        cart = new Cart(customer);
-        Restaurant restaurant1 = new Restaurant(1, "Hotel Saravana", "Tirunelveli");
+        userService.addUser(new Admin(1, "Admin", "9000000001",
+                "admin@foodapp.com", "Admin@123"));
 
-        restaurant1.addMenuItem(new MenuItem(1, "Chicken Biryani", 180));
-        restaurant1.addMenuItem(new MenuItem(2, "Parotta", 20));
-        restaurant1.addMenuItem(new MenuItem(3, "Dosa", 60));
+        Address home = new Address("""
+                12, North Car Street,
+                Palayamkottai,
+                Tirunelveli - 627002""");
+        userService.addUser(new Customer(2, "Prasanth", "9876543210",
+                "prasanth@gmail.com", "Prasanth@123", home));
 
-        Restaurant restaurant2 = new Restaurant(2, "Amma Mess", "Tirunelveli");
+        Restaurant r1 = new Restaurant(1, "Hotel Saravana", "Tirunelveli");
+        r1.addMenuItem(new MenuItem(1, "Chicken Biryani", 180));
+        r1.addMenuItem(new MenuItem(2, "Parotta", 20));
+        Restaurant r2 = new Restaurant(2, "Amma Mess", "Tirunelveli");
+        r2.addMenuItem(new MenuItem(1, "Meals", 90));
+        restaurantService.addRestaurant(r1);
+        restaurantService.addRestaurant(r2);
 
-        restaurant2.addMenuItem(new MenuItem(1, "Meals", 90));
-        restaurant2.addMenuItem(new MenuItem(2, "Idli", 10));
+        orderService.addDeliveryHero(new DeliveryHero(101, "Karthik", "9123456780",
+                "karthik@foodapp.com", "Karthik@123", "TN72AB1234"));
+        orderService.addDeliveryHero(new DeliveryHero(102, "Suresh", "9988776655",
+                "suresh@foodapp.com", "Suresh@123", "TN72CD5678"));
 
-        restaurantService.addRestaurant(restaurant1);
-        restaurantService.addRestaurant(restaurant2);
-
-        orderService.addDeliveryPartner(new DeliveryPartner(101, "Karthik", "9123456780", "TN72AB1234"));
-        orderService.addDeliveryPartner(new DeliveryPartner(102, "Suresh", "9988776655", "TN72CD5678"));
+        discounts.put("WELCOME10", new Discount("WELCOME10", 10, 200));
     }
 }
